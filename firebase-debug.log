@@ -1,0 +1,104 @@
+[debug] [2026-12-06T16:55:17.178Z] ----------------------------------------------------------------------
+[debug] [2026-12-06T16:55:17.181Z] Command:       C:\Program Files\nodejs\node.exe W:\work\waradly\api\node_modules\firebase-tools\lib\bin\firebase.js emulators:start --only auth --project demo-waradly --import .firebase/emulator-data --export-on-exit .firebase/emulator-data
+[debug] [2026-12-06T16:55:17.181Z] CLI Version:   15.38.1
+[debug] [2026-12-06T16:55:17.182Z] Platform:      win32
+[debug] [2026-12-06T16:55:17.182Z] Node Version:  v22.21.0
+[debug] [2026-12-06T16:55:17.182Z] Detected Agent: github_copilot_vscode_agent
+[debug] [2026-12-06T16:55:17.182Z] Time:          Sun Dec 06 2026 18:55:17 GMT+0200 (Eastern European Standard Time)
+[debug] [2026-12-06T16:55:17.182Z] ----------------------------------------------------------------------
+[debug] 
+[info] i  emulators: Starting emulators: auth {"metadata":{"emulator":{"name":"hub"},"message":"Starting emulators: auth"}}
+[info] i  emulators: Detected demo project ID "demo-waradly", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail. {"metadata":{"emulator":{"name":"hub"},"message":"Detected demo project ID \"demo-waradly\", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail."}}
+[debug] [2026-12-06T16:55:18.946Z] [logging] Logging Emulator only supports listening on one address (127.0.0.1). Not listening on ::1
+[debug] [2026-12-06T16:55:18.946Z] assigned listening specs for emulators {"user":{"auth":[{"address":"127.0.0.1","family":"IPv4","port":9099}],"hub":[{"address":"127.0.0.1","family":"IPv4","port":4400},{"address":"::1","family":"IPv6","port":4400}],"logging":[{"address":"127.0.0.1","family":"IPv4","port":4500}]},"metadata":{"message":"assigned listening specs for emulators"}}
+[debug] [2026-12-06T16:55:18.951Z] Write emulator hub locator at C:\Users\bodis\AppData\Local\Temp\hub-demo-waradly.json
+[warn] !  emulators: The Emulator UI is not starting because none of the running emulators have a UI component. {"metadata":{"emulator":{"name":"hub"},"message":"The Emulator UI is not starting because none of the running emulators have a UI component."}}
+[debug] [2026-12-06T16:55:19.602Z] Could not find VSCode notification endpoint: TypeError: fetch failed. If you are not running the Firebase SQL Connect VSCode extension, this is expected and not an issue.
+[info] 
+┌─────────────────────────────────────────────────────────────┐
+│ ✔  All emulators ready! It is now safe to connect your app. │
+└─────────────────────────────────────────────────────────────┘
+
+┌────────────────┬────────────────┐
+│ Emulator       │ Host:Port      │
+├────────────────┼────────────────┤
+│ Authentication │ 127.0.0.1:9099 │
+└────────────────┴────────────────┘
+  Emulator Hub host: 127.0.0.1 port: 4400
+  Other reserved ports: 4500
+
+Issues? Report them at https://github.com/firebase/firebase-tools/issues and attach the *-debug.log files.
+ 
+[debug] [2026-12-06T21:39:05.382Z] ----------------------------------------------------------------------
+[debug] [2026-12-06T21:39:05.384Z] Command:       C:\Program Files\nodejs\node.exe W:\work\waradly\api\node_modules\firebase-tools\lib\bin\firebase.js emulators:start --only auth --project demo-waradly --import .firebase/emulator-data --export-on-exit .firebase/emulator-data
+[debug] [2026-12-06T21:39:05.384Z] CLI Version:   15.38.1
+[debug] [2026-12-06T21:39:05.384Z] Platform:      win32
+[debug] [2026-12-06T21:39:05.385Z] Node Version:  v22.21.0
+[debug] [2026-12-06T21:39:05.385Z] Detected Agent: github_copilot_vscode_agent
+[debug] [2026-12-06T21:39:05.385Z] Time:          Sun Dec 06 2026 23:39:05 GMT+0200 (Eastern European Standard Time)
+[debug] [2026-12-06T21:39:05.385Z] ----------------------------------------------------------------------
+[debug] 
+[info] i  emulators: Starting emulators: auth {"metadata":{"emulator":{"name":"hub"},"message":"Starting emulators: auth"}}
+[info] i  emulators: Detected demo project ID "demo-waradly", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail. {"metadata":{"emulator":{"name":"hub"},"message":"Detected demo project ID \"demo-waradly\", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail."}}
+[debug] [2026-12-06T21:39:07.956Z] [logging] Logging Emulator only supports listening on one address (127.0.0.1). Not listening on ::1
+[debug] [2026-12-06T21:39:07.956Z] assigned listening specs for emulators {"user":{"auth":[{"address":"127.0.0.1","family":"IPv4","port":9099}],"hub":[{"address":"127.0.0.1","family":"IPv4","port":4400},{"address":"::1","family":"IPv6","port":4400}],"logging":[{"address":"127.0.0.1","family":"IPv4","port":4500}]},"metadata":{"message":"assigned listening specs for emulators"}}
+[debug] [2026-12-06T21:39:07.965Z] Found emulator hub locator: {"version":"15.38.1","origins":["http://127.0.0.1:4400","http://[::1]:4400"],"pid":22276}
+[debug] [2026-12-06T21:39:07.965Z] Write emulator hub locator at C:\Users\bodis\AppData\Local\Temp\hub-demo-waradly.json
+[warn] !  emulators: The Emulator UI is not starting because none of the running emulators have a UI component. {"metadata":{"emulator":{"name":"hub"},"message":"The Emulator UI is not starting because none of the running emulators have a UI component."}}
+[debug] [2026-12-06T21:39:08.389Z] Could not find VSCode notification endpoint: TypeError: fetch failed. If you are not running the Firebase SQL Connect VSCode extension, this is expected and not an issue.
+[info] 
+┌─────────────────────────────────────────────────────────────┐
+│ ✔  All emulators ready! It is now safe to connect your app. │
+└─────────────────────────────────────────────────────────────┘
+
+┌────────────────┬────────────────┐
+│ Emulator       │ Host:Port      │
+├────────────────┼────────────────┤
+│ Authentication │ 127.0.0.1:9099 │
+└────────────────┴────────────────┘
+  Emulator Hub host: 127.0.0.1 port: 4400
+  Other reserved ports: 4500
+
+Issues? Report them at https://github.com/firebase/firebase-tools/issues and attach the *-debug.log files.
+ 
+[info] i  To verify the phone number +201000000000, use the code 452890. {"metadata":{"emulator":{"name":"auth"},"message":"To verify the phone number +201000000000, use the code 452890."}}
+[info] i  To verify the phone number +201042268123, use the code 923833. {"metadata":{"emulator":{"name":"auth"},"message":"To verify the phone number +201042268123, use the code 923833."}}
+[info] i  To verify the phone number +201042268123, use the code 380408. {"metadata":{"emulator":{"name":"auth"},"message":"To verify the phone number +201042268123, use the code 380408."}}
+[info] i  To verify the phone number +201042268123, use the code 291085. {"metadata":{"emulator":{"name":"auth"},"message":"To verify the phone number +201042268123, use the code 291085."}}
+[info] i  To verify the phone number +201100240856, use the code 153477. {"metadata":{"emulator":{"name":"auth"},"message":"To verify the phone number +201100240856, use the code 153477."}}
+[info] i  To verify the phone number +201100240856, use the code 258858. {"metadata":{"emulator":{"name":"auth"},"message":"To verify the phone number +201100240856, use the code 258858."}}
+[info] i  To verify the email address bodigithub@gmail.com, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=lrd8EmZ3sj_PDB4Q290Gi1X_HxE7ilDS9rk1knJ06bAurKTCeRBXhu&apiKey=fake-api-key&continueUrl=http%3A%2F%2Flocalhost%3A3000%2Fen%2Fverify-email%3Frole%3Dsupplier {"metadata":{"emulator":{"name":"auth"},"message":"To verify the email address bodigithub@gmail.com, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=lrd8EmZ3sj_PDB4Q290Gi1X_HxE7ilDS9rk1knJ06bAurKTCeRBXhu&apiKey=fake-api-key&continueUrl=http%3A%2F%2Flocalhost%3A3000%2Fen%2Fverify-email%3Frole%3Dsupplier"}}
+[debug] [2026-12-12T14:51:41.135Z] ----------------------------------------------------------------------
+[debug] [2026-12-12T14:51:41.138Z] Command:       C:\Program Files\nodejs\node.exe W:\work\waradly\api\node_modules\firebase-tools\lib\bin\firebase.js emulators:start --only auth --project demo-waradly --import .firebase/emulator-data --export-on-exit .firebase/emulator-data
+[debug] [2026-12-12T14:51:41.139Z] CLI Version:   15.38.1
+[debug] [2026-12-12T14:51:41.139Z] Platform:      win32
+[debug] [2026-12-12T14:51:41.139Z] Node Version:  v26.15.0
+[debug] [2026-12-12T14:51:41.139Z] Detected Agent: github_copilot_vscode_agent
+[debug] [2026-12-12T14:51:41.139Z] Time:          Sat Dec 12 2026 16:51:41 GMT+0200 (Eastern European Standard Time)
+[debug] [2026-12-12T14:51:41.139Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-12T14:51:41.155Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[info] i  emulators: Starting emulators: auth {"metadata":{"emulator":{"name":"hub"},"message":"Starting emulators: auth"}}
+[info] i  emulators: Detected demo project ID "demo-waradly", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail. {"metadata":{"emulator":{"name":"hub"},"message":"Detected demo project ID \"demo-waradly\", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail."}}
+[debug] [2026-12-12T14:51:47.718Z] [logging] Logging Emulator only supports listening on one address (127.0.0.1). Not listening on ::1
+[debug] [2026-12-12T14:51:47.719Z] assigned listening specs for emulators {"user":{"auth":[{"address":"127.0.0.1","family":"IPv4","port":9099}],"hub":[{"address":"127.0.0.1","family":"IPv4","port":4400},{"address":"::1","family":"IPv6","port":4400}],"logging":[{"address":"127.0.0.1","family":"IPv4","port":4500}]},"metadata":{"message":"assigned listening specs for emulators"}}
+[debug] [2026-12-12T14:51:47.723Z] Write emulator hub locator at C:\Users\bodis\AppData\Local\Temp\hub-demo-waradly.json
+[warn] !  emulators: The Emulator UI is not starting because none of the running emulators have a UI component. {"metadata":{"emulator":{"name":"hub"},"message":"The Emulator UI is not starting because none of the running emulators have a UI component."}}
+[debug] [2026-12-12T14:51:48.109Z] Could not find VSCode notification endpoint: TypeError: fetch failed. If you are not running the Firebase SQL Connect VSCode extension, this is expected and not an issue.
+[info] 
+┌─────────────────────────────────────────────────────────────┐
+│ ✔  All emulators ready! It is now safe to connect your app. │
+└─────────────────────────────────────────────────────────────┘
+
+┌────────────────┬────────────────┐
+│ Emulator       │ Host:Port      │
+├────────────────┼────────────────┤
+│ Authentication │ 127.0.0.1:9099 │
+└────────────────┴────────────────┘
+  Emulator Hub host: 127.0.0.1 port: 4400
+  Other reserved ports: 4500
+
+Issues? Report them at https://github.com/firebase/firebase-tools/issues and attach the *-debug.log files.
+ 
+[debug] [2026-12-12T14:51:48.483Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2026-12-12T14:51:48.483Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}

@@ -1,0 +1,1160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum SupplierStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum BrandStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BrandSuggestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ProductCondition {
+  NEW
+  USED
+  REFURBISHED
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum ContentStatus {
+  VISIBLE
+  HIDDEN
+  REMOVED
+}
+
+enum NotificationCategory {
+  ORDER
+  PAYMENT
+  SECURITY
+  SUPPORT
+  MARKETING
+  SYSTEM
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_USER
+  RESOLVED
+  CLOSED
+}
+
+enum DisputeStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum ReportTargetType {
+  PRODUCT
+  SUPPLIER
+  REVIEW
+  QUESTION
+}
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  ACTIONED
+  REJECTED
+}
+
+enum AnnouncementSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum DashboardAudience {
+  ADMIN
+  SUPPLIER
+}
+
+enum AnalyticsExportType {
+  ORDERS
+  SUPPLIERS
+  CUSTOMERS
+}
+
+enum AnalyticsExportStatus {
+  READY
+}
+
+enum SupplierProductImportStatus {
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum SpecificationFieldType {
+  TEXT
+  NUMBER
+  BOOLEAN
+  SELECT
+}
+
+enum SubscriptionRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum SupplierSubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum ServicePaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ServicePaymentType {
+  SUBSCRIPTION
+  PROMOTION
+  VERIFICATION
+}
+
+enum SupplierVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+}
+
+enum SupplierPromotionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ACTIVE
+  CANCELLED
+}
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  ABANDONED
+}
+
+enum CheckoutStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  AWAITING_CUSTOMER_CONFIRMATION
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+}
+
+model User {
+  id                             String                        @id @default(uuid()) @db.Uuid
+  firebaseUid                    String                        @unique @map("firebase_uid")
+  email                          String?
+  phone                          String?
+  fullName                       String?                       @map("full_name")
+  preferredLanguage              String                        @default("en") @map("preferred_language")
+  status                         AccountStatus                 @default(ACTIVE)
+  deletedAt                      DateTime?                     @map("deleted_at")
+  isSuperAdmin                   Boolean                       @default(false) @map("is_super_admin")
+  supplierProfiles               Supplier[]
+  customerProfile                CustomerProfile?
+  mediaAssets                    MediaAsset[]
+  carts                          Cart[]
+  checkouts                      Checkout[]
+  orders                         Order[]
+  orderStatusEvents              OrderStatusHistory[]
+  reviewedServicePaymentRequests ServicePaymentRequest[]       @relation("ServicePaymentReviewer")
+  reviewedSupplierPromotions     SupplierPromotion[]           @relation("SupplierPromotionReviewer")
+  reviewedSupplierVerifications  SupplierVerification[]        @relation("SupplierVerificationReviewer")
+  revokedSupplierVerifications   SupplierVerification[]        @relation("SupplierVerificationRevoker")
+  adminRoles                     AdminUserRole[]               @relation("AdminAccountRole")
+  assignedAdminRoles             AdminUserRole[]               @relation("AdminRoleAssigner")
+  reviewedBrandSuggestions       BrandSuggestion[]             @relation("BrandSuggestionReviewer")
+  productReviews                 ProductReview[]
+  productQuestions               ProductQuestion[]
+  questionReplies                QuestionReply[]
+  wishlistItems                  WishlistItem[]
+  notifications                  Notification[]                @relation("NotificationRecipient")
+  notificationPreference         NotificationPreference?
+  supportTickets                 SupportTicket[]               @relation("SupportTicketOwner")
+  supportTicketMessages          SupportTicketMessage[]        @relation("SupportTicketMessageAuthor")
+  supportTicketAttachments       SupportTicketAttachment[]     @relation("SupportTicketAttachmentUploader")
+  openedDisputes                 OrderDispute[]                @relation("DisputeOpener")
+  decidedDisputes                OrderDispute[]                @relation("DisputeDecider")
+  disputeMessages                DisputeMessage[]
+  disputeEvidence                DisputeEvidence[]             @relation("DisputeEvidenceUploader")
+  contentReports                 ContentReport[]               @relation("ContentReportReporter")
+  reviewedContentReports         ContentReport[]               @relation("ContentReportReviewer")
+  contentReportEvidence          ContentReportEvidence[]       @relation("ReportEvidenceUploader")
+  createdAnnouncements           Announcement[]                @relation("AnnouncementCreator")
+  announcementAcknowledgements   AnnouncementAcknowledgement[]
+  createdBanners                 Banner[]                      @relation("BannerCreator")
+  dashboardPreferences           DashboardPreference[]
+  analyticsExports               AnalyticsExport[]
+  productImports                 SupplierProductImport[]        @relation("ProductImportRequester")
+  auditEvents                    AdminAuditLog[]               @relation("AuditActor")
+  activityEvents                 ActivityEvent[]               @relation("ActivityActor")
+  updatedMaintenanceSettings     MaintenanceSettings[]         @relation("MaintenanceSettingsUpdater")
+  updatedMarketplaceSettings     MarketplaceSettings[]         @relation("MarketplaceSettingsUpdater")
+  createdAt                      DateTime                      @default(now()) @map("created_at")
+  updatedAt                      DateTime                      @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model CustomerProfile {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @unique @map("user_id") @db.Uuid
+  user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  governorate   String?
+  city          String?
+  streetAddress String?  @map("street_address")
+  deliveryNotes String?  @map("delivery_notes")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("customer_profiles")
+}
+
+model SupplierVerification {
+  id               String                     @id @default(uuid()) @db.Uuid
+  supplierId       String                     @map("supplier_id") @db.Uuid
+  supplier         Supplier                   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  documentAssetId  String                     @unique @map("document_asset_id") @db.Uuid
+  documentAsset    MediaAsset                 @relation(fields: [documentAssetId], references: [id], onDelete: Restrict)
+  documentType     String                     @map("document_type")
+  status           SupplierVerificationStatus @default(PENDING)
+  reviewedByUserId String?                    @map("reviewed_by_user_id") @db.Uuid
+  reviewedBy       User?                      @relation("SupplierVerificationReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  reviewedAt       DateTime?                  @map("reviewed_at")
+  reviewReason     String?                    @map("review_reason")
+  revokedByUserId  String?                    @map("revoked_by_user_id") @db.Uuid
+  revokedBy        User?                      @relation("SupplierVerificationRevoker", fields: [revokedByUserId], references: [id], onDelete: Restrict)
+  revokedAt        DateTime?                  @map("revoked_at")
+  revocationReason String?                    @map("revocation_reason")
+  paymentRequests  ServicePaymentRequest[]
+  createdAt        DateTime                   @default(now()) @map("created_at")
+  updatedAt        DateTime                   @updatedAt @map("updated_at")
+
+  @@index([supplierId, createdAt])
+  @@index([status, createdAt])
+  @@map("supplier_verifications")
+}
+
+model AdminRole {
+  id          String                @id @default(uuid()) @db.Uuid
+  name        String                @unique
+  description String?
+  assignments AdminUserRole[]
+  permissions AdminRolePermission[]
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+
+  @@map("admin_roles")
+}
+
+model AdminPermission {
+  id          String                @id @default(uuid()) @db.Uuid
+  key         String                @unique
+  description String
+  roles       AdminRolePermission[]
+  createdAt   DateTime              @default(now()) @map("created_at")
+
+  @@map("admin_permissions")
+}
+
+model AdminRolePermission {
+  roleId       String          @map("role_id") @db.Uuid
+  role         AdminRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String          @map("permission_id") @db.Uuid
+  permission   AdminPermission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("admin_role_permissions")
+}
+
+model AdminUserRole {
+  userId           String    @map("user_id") @db.Uuid
+  user             User      @relation("AdminAccountRole", fields: [userId], references: [id], onDelete: Restrict)
+  roleId           String    @map("role_id") @db.Uuid
+  role             AdminRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  assignedByUserId String    @map("assigned_by_user_id") @db.Uuid
+  assignedBy       User      @relation("AdminRoleAssigner", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+  assignedAt       DateTime  @default(now()) @map("assigned_at")
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@index([assignedByUserId, assignedAt])
+  @@map("admin_user_roles")
+}
+
+model Cart {
+  id             String     @id @default(uuid()) @db.Uuid
+  userId         String?    @map("user_id") @db.Uuid
+  user           User?      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  guestTokenHash String?    @map("guest_token_hash")
+  status         CartStatus @default(ACTIVE)
+  items          CartItem[]
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@index([guestTokenHash, status])
+  @@map("carts")
+}
+
+model CartItem {
+  id                String   @id @default(uuid()) @db.Uuid
+  cartId            String   @map("cart_id") @db.Uuid
+  cart              Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId         String   @map("product_id") @db.Uuid
+  product           Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity          Int
+  observedUnitPrice Decimal? @map("observed_unit_price") @db.Decimal(12, 2)
+  currency          String   @default("EGP")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@unique([cartId, productId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
+model Checkout {
+  id                   String         @id @default(uuid()) @db.Uuid
+  checkoutNumber       String         @unique @map("checkout_number")
+  userId               String?        @map("user_id") @db.Uuid
+  user                 User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestFullName        String?        @map("guest_full_name")
+  guestEmail           String?        @map("guest_email")
+  guestPhone           String?        @map("guest_phone")
+  deliveryAddress      Json           @map("delivery_address")
+  subtotal             Decimal        @db.Decimal(12, 2)
+  total                Decimal        @db.Decimal(12, 2)
+  currency             String         @default("EGP")
+  paymentMethod        PaymentMethod  @default(COD) @map("payment_method")
+  status               CheckoutStatus @default(PENDING)
+  idempotencyKey       String?        @unique @map("idempotency_key")
+  guestAccessTokenHash String?        @map("guest_access_token_hash")
+  guestAccessExpiresAt DateTime?      @map("guest_access_expires_at")
+  orders               Order[]
+  createdAt            DateTime       @default(now()) @map("created_at")
+  updatedAt            DateTime       @updatedAt @map("updated_at")
+
+  @@index([userId, createdAt])
+  @@map("checkouts")
+}
+
+model Order {
+  id                         String               @id @default(uuid()) @db.Uuid
+  checkoutId                 String               @map("checkout_id") @db.Uuid
+  checkout                   Checkout             @relation(fields: [checkoutId], references: [id], onDelete: Restrict)
+  supplierId                 String               @map("supplier_id") @db.Uuid
+  supplier                   Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  customerId                 String?              @map("customer_id") @db.Uuid
+  customer                   User?                @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  orderNumber                String               @unique @map("order_number")
+  status                     OrderStatus          @default(PENDING)
+  subtotal                   Decimal              @db.Decimal(12, 2)
+  total                      Decimal              @db.Decimal(12, 2)
+  currency                   String               @default("EGP")
+  customerSnapshot           Json                 @map("customer_snapshot")
+  deliverySnapshot           Json                 @map("delivery_snapshot")
+  supplierReadAt             DateTime?            @map("supplier_read_at")
+  cancellationReason         String?              @map("cancellation_reason")
+  cancellationReviewRequired Boolean              @default(false) @map("cancellation_review_required")
+  items                      OrderItem[]
+  statusHistory              OrderStatusHistory[]
+  receipt                    OrderReceipt?
+  disputes                   OrderDispute[]
+  createdAt                  DateTime             @default(now()) @map("created_at")
+  updatedAt                  DateTime             @updatedAt @map("updated_at")
+
+  @@index([customerId, status, createdAt])
+  @@index([supplierId, status, createdAt])
+  @@index([checkoutId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id              String   @id @default(uuid()) @db.Uuid
+  orderId         String   @map("order_id") @db.Uuid
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  productId       String?  @map("product_id") @db.Uuid
+  product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productSnapshot Json     @map("product_snapshot")
+  unitPrice       Decimal  @map("unit_price") @db.Decimal(12, 2)
+  quantity        Int
+  lineTotal       Decimal  @map("line_total") @db.Decimal(12, 2)
+  currency        String   @default("EGP")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id          String       @id @default(uuid()) @db.Uuid
+  orderId     String       @map("order_id") @db.Uuid
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  oldStatus   OrderStatus? @map("old_status")
+  newStatus   OrderStatus  @map("new_status")
+  actorUserId String?      @map("actor_user_id") @db.Uuid
+  actor       User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  note        String?
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  @@index([orderId, createdAt])
+  @@map("order_status_history")
+}
+
+model OrderReceipt {
+  id              String    @id @default(uuid()) @db.Uuid
+  orderId         String    @unique @map("order_id") @db.Uuid
+  order           Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  secureUrl       String?   @map("secure_url")
+  publicId        String?   @map("public_id")
+  generationState String    @default("PENDING") @map("generation_state")
+  generatedAt     DateTime? @map("generated_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("order_receipts")
+}
+
+model Supplier {
+  id                     String                        @id @default(uuid()) @db.Uuid
+  ownerUserId            String                        @map("owner_user_id") @db.Uuid
+  owner                  User                          @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+  businessName           String                        @map("business_name")
+  username               String                        @unique
+  description            String?
+  logoUrl                String?                       @map("logo_url")
+  governorate            String?
+  city                   String?
+  status                 SupplierStatus                @default(PENDING)
+  isVerified             Boolean                       @default(false) @map("is_verified")
+  verifiedUntil          DateTime?                     @map("verified_until")
+  products               Product[]
+  orders                 Order[]
+  subscriptionRequests   SupplierSubscriptionRequest[]
+  subscriptions          SupplierSubscription[]
+  productImports         SupplierProductImport[]
+  servicePaymentRequests ServicePaymentRequest[]
+  verifications          SupplierVerification[]
+  promotions             SupplierPromotion[]
+  brandSuggestions       BrandSuggestion[]
+  createdAt              DateTime                      @default(now()) @map("created_at")
+  updatedAt              DateTime                      @updatedAt @map("updated_at")
+
+  @@index([status, businessName])
+  @@map("suppliers")
+}
+
+model SupplierPlan {
+  id                 String                        @id @default(uuid()) @db.Uuid
+  name               String
+  description        String?
+  price              Decimal                       @db.Decimal(12, 2)
+  currency           String                        @default("EGP")
+  durationDays       Int?                          @map("duration_days")
+  productLimit       Int?                          @map("product_limit")
+  supportsBulkImport Boolean                       @default(false) @map("supports_bulk_import")
+  isActive           Boolean                       @default(false) @map("is_active")
+  sortOrder          Int                           @default(0) @map("sort_order")
+  requests           SupplierSubscriptionRequest[]
+  subscriptions      SupplierSubscription[]
+  createdAt          DateTime                      @default(now()) @map("created_at")
+  updatedAt          DateTime                      @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("supplier_plans")
+}
+
+model SupplierSubscriptionRequest {
+  id                     String                    @id @default(uuid()) @db.Uuid
+  supplierId             String                    @map("supplier_id") @db.Uuid
+  supplier               Supplier                  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  planId                 String                    @map("plan_id") @db.Uuid
+  plan                   SupplierPlan              @relation(fields: [planId], references: [id], onDelete: Restrict)
+  priceAtRequest         Decimal                   @map("price_at_request") @db.Decimal(12, 2)
+  currency               String
+  durationDays           Int?                      @map("duration_days")
+  productLimit           Int?                      @map("product_limit")
+  supportsBulkImport     Boolean                   @map("supports_bulk_import")
+  planNameAtRequest      String                    @map("plan_name_at_request")
+  status                 SubscriptionRequestStatus @default(PENDING)
+  reviewReason           String?                   @map("review_reason")
+  reviewedAt             DateTime?                 @map("reviewed_at")
+  subscription           SupplierSubscription?
+  servicePaymentRequests ServicePaymentRequest[]
+  createdAt              DateTime                  @default(now()) @map("created_at")
+  updatedAt              DateTime                  @updatedAt @map("updated_at")
+
+  @@index([supplierId, status, createdAt])
+  @@map("supplier_subscription_requests")
+}
+
+model SupplierSubscription {
+  id                 String                      @id @default(uuid()) @db.Uuid
+  supplierId         String                      @map("supplier_id") @db.Uuid
+  supplier           Supplier                    @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  planId             String                      @map("plan_id") @db.Uuid
+  plan               SupplierPlan                @relation(fields: [planId], references: [id], onDelete: Restrict)
+  requestId          String                      @unique @map("request_id") @db.Uuid
+  request            SupplierSubscriptionRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  status             SupplierSubscriptionStatus  @default(ACTIVE)
+  startsAt           DateTime                    @map("starts_at")
+  endsAt             DateTime?                   @map("ends_at")
+  planNameSnapshot   String                      @map("plan_name_snapshot")
+  productLimit       Int?                        @map("product_limit")
+  supportsBulkImport Boolean                     @map("supports_bulk_import")
+  createdAt          DateTime                    @default(now()) @map("created_at")
+  updatedAt          DateTime                    @updatedAt @map("updated_at")
+
+  @@index([supplierId, status, endsAt])
+  @@map("supplier_subscriptions")
+}
+
+model SupplierProductImport {
+  id                 String                       @id @default(uuid()) @db.Uuid
+  supplierId         String                       @map("supplier_id") @db.Uuid
+  supplier           Supplier                     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  requestedByUserId  String                       @map("requested_by_user_id") @db.Uuid
+  requestedBy        User                         @relation("ProductImportRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  status             SupplierProductImportStatus
+  totalRows          Int                          @map("total_rows")
+  importedRows       Int                          @map("imported_rows")
+  failedRows         Int                          @map("failed_rows")
+  validationReport   Json                         @map("validation_report")
+  createdAt          DateTime                     @default(now()) @map("created_at")
+
+  @@index([requestedByUserId, createdAt])
+  @@index([supplierId, createdAt])
+  @@map("supplier_product_imports")
+}
+
+model ServicePaymentRequest {
+  id                    String                       @id @default(uuid()) @db.Uuid
+  supplierId            String                       @map("supplier_id") @db.Uuid
+  supplier              Supplier                     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  paymentType           ServicePaymentType           @default(SUBSCRIPTION) @map("payment_type")
+  subscriptionRequestId String?                      @map("subscription_request_id") @db.Uuid
+  subscriptionRequest   SupplierSubscriptionRequest? @relation(fields: [subscriptionRequestId], references: [id], onDelete: Restrict)
+  promotionId           String?                      @map("promotion_id") @db.Uuid
+  promotion             SupplierPromotion?           @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  verificationId        String?                      @map("verification_id") @db.Uuid
+  verification          SupplierVerification?        @relation(fields: [verificationId], references: [id], onDelete: Restrict)
+  amount                Decimal                      @db.Decimal(12, 2)
+  currency              String
+  proofAssetId          String?                      @unique @map("proof_asset_id") @db.Uuid
+  proofAsset            MediaAsset?                  @relation(fields: [proofAssetId], references: [id], onDelete: Restrict)
+  status                ServicePaymentStatus         @default(PENDING)
+  reviewedByUserId      String?                      @map("reviewed_by_user_id") @db.Uuid
+  reviewedBy            User?                        @relation("ServicePaymentReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  reviewedAt            DateTime?                    @map("reviewed_at")
+  reviewReason          String?                      @map("review_reason")
+  createdAt             DateTime                     @default(now()) @map("created_at")
+  updatedAt             DateTime                     @updatedAt @map("updated_at")
+
+  @@index([supplierId, status, createdAt])
+  @@index([subscriptionRequestId, status])
+  @@index([promotionId, status])
+  @@index([verificationId, status])
+  @@map("service_payment_requests")
+}
+
+model SupplierPromotion {
+  id               String                  @id @default(uuid()) @db.Uuid
+  supplierId       String                  @map("supplier_id") @db.Uuid
+  supplier         Supplier                @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  productId        String                  @map("product_id") @db.Uuid
+  product          Product                 @relation(fields: [productId], references: [id], onDelete: Restrict)
+  renewalOfId      String?                 @map("renewal_of_id") @db.Uuid
+  renewalOf        SupplierPromotion?      @relation("PromotionRenewals", fields: [renewalOfId], references: [id], onDelete: Restrict)
+  renewals         SupplierPromotion[]     @relation("PromotionRenewals")
+  status           SupplierPromotionStatus @default(PENDING)
+  reviewedByUserId String?                 @map("reviewed_by_user_id") @db.Uuid
+  reviewedBy       User?                   @relation("SupplierPromotionReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  reviewedAt       DateTime?               @map("reviewed_at")
+  reviewReason     String?                 @map("review_reason")
+  startsAt         DateTime?               @map("starts_at")
+  endsAt           DateTime?               @map("ends_at")
+  paymentRequests  ServicePaymentRequest[]
+  createdAt        DateTime                @default(now()) @map("created_at")
+  updatedAt        DateTime                @updatedAt @map("updated_at")
+
+  @@index([supplierId, status, createdAt])
+  @@index([productId, status, endsAt])
+  @@map("supplier_promotions")
+}
+
+model Category {
+  id                  String                       @id @default(uuid()) @db.Uuid
+  parentId            String?                      @map("parent_id") @db.Uuid
+  parent              Category?                    @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children            Category[]                   @relation("CategoryTree")
+  nameEn              String                       @map("name_en")
+  nameAr              String                       @map("name_ar")
+  slug                String                       @unique
+  descriptionEn       String?                      @map("description_en")
+  descriptionAr       String?                      @map("description_ar")
+  imageUrl            String?                      @map("image_url")
+  isActive            Boolean                      @default(true) @map("is_active")
+  sortOrder           Int                          @default(0) @map("sort_order")
+  products            Product[]
+  specificationFields CategorySpecificationField[]
+  createdAt           DateTime                     @default(now()) @map("created_at")
+  updatedAt           DateTime                     @updatedAt @map("updated_at")
+
+  @@index([parentId, isActive, sortOrder])
+  @@map("categories")
+}
+
+model CategorySpecificationField {
+  id         String                 @id @default(uuid()) @db.Uuid
+  categoryId String                 @map("category_id") @db.Uuid
+  category   Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  key        String
+  nameEn     String                 @map("name_en")
+  nameAr     String                 @map("name_ar")
+  type       SpecificationFieldType
+  isRequired Boolean                @default(false) @map("is_required")
+  options    String[]               @default([])
+  sortOrder  Int                    @default(0) @map("sort_order")
+  createdAt  DateTime               @default(now()) @map("created_at")
+  updatedAt  DateTime               @updatedAt @map("updated_at")
+
+  @@unique([categoryId, key])
+  @@index([categoryId, sortOrder])
+  @@map("category_specification_fields")
+}
+
+model Brand {
+  id                  String            @id @default(uuid()) @db.Uuid
+  nameEn              String            @map("name_en")
+  nameAr              String            @map("name_ar")
+  slug                String            @unique
+  logoUrl             String?           @map("logo_url")
+  status              BrandStatus       @default(PENDING)
+  products            Product[]
+  acceptedSuggestions BrandSuggestion[] @relation("ApprovedBrandSuggestion")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+
+  @@index([status, nameEn])
+  @@map("brands")
+}
+
+model BrandSuggestion {
+  id               String                @id @default(uuid()) @db.Uuid
+  supplierId       String                @map("supplier_id") @db.Uuid
+  supplier         Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  nameEn           String                @map("name_en")
+  nameAr           String                @map("name_ar")
+  slug             String
+  logoUrl          String?               @map("logo_url")
+  status           BrandSuggestionStatus @default(PENDING)
+  reviewReason     String?               @map("review_reason")
+  reviewedByUserId String?               @map("reviewed_by_user_id") @db.Uuid
+  reviewedBy       User?                 @relation("BrandSuggestionReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  reviewedAt       DateTime?             @map("reviewed_at")
+  approvedBrandId  String?               @map("approved_brand_id") @db.Uuid
+  approvedBrand    Brand?                @relation("ApprovedBrandSuggestion", fields: [approvedBrandId], references: [id], onDelete: Restrict)
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([supplierId, createdAt])
+  @@index([approvedBrandId])
+  @@map("brand_suggestions")
+}
+
+model Product {
+  id                     String              @id @default(uuid()) @db.Uuid
+  supplierId             String              @map("supplier_id") @db.Uuid
+  supplier               Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  categoryId             String              @map("category_id") @db.Uuid
+  category               Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId                String?             @map("brand_id") @db.Uuid
+  brand                  Brand?              @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  nameEn                 String              @map("name_en")
+  nameAr                 String              @map("name_ar")
+  descriptionEn          String              @map("description_en")
+  descriptionAr          String              @map("description_ar")
+  slug                   String              @unique
+  modelNumber            String              @map("model_number")
+  price                  Decimal             @db.Decimal(12, 2)
+  currency               String              @default("EGP")
+  condition              ProductCondition
+  quantity               Int                 @default(0)
+  warrantyProvider       String?             @map("warranty_provider")
+  warrantyDurationMonths Int                 @default(0) @map("warranty_duration_months")
+  specifications         Json                @default("{}")
+  status                 ProductStatus       @default(DRAFT)
+  images                 ProductImage[]
+  cartItems              CartItem[]
+  orderItems             OrderItem[]
+  promotions             SupplierPromotion[]
+  createdAt              DateTime            @default(now()) @map("created_at")
+  updatedAt              DateTime            @updatedAt @map("updated_at")
+  productReviews         ProductReview[]
+  productQuestions       ProductQuestion[]
+  wishlistItems          WishlistItem[]
+
+  @@index([status, categoryId, createdAt])
+  @@index([status, brandId, createdAt])
+  @@index([status, price])
+  @@index([status, nameEn])
+  @@index([supplierId, status])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String      @id @default(uuid()) @db.Uuid
+  productId String      @map("product_id") @db.Uuid
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  assetId   String?     @unique @map("asset_id") @db.Uuid
+  asset     MediaAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  secureUrl String      @map("secure_url")
+  publicId  String      @map("public_id")
+  altTextEn String?     @map("alt_text_en")
+  altTextAr String?     @map("alt_text_ar")
+  sortOrder Int         @default(0) @map("sort_order")
+  isPrimary Boolean     @default(false) @map("is_primary")
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}
+
+model ProductReview {
+  id        String        @id @default(uuid()) @db.Uuid
+  productId String        @map("product_id") @db.Uuid
+  product   Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  userId    String        @map("user_id") @db.Uuid
+  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  rating    Int
+  title     String?
+  body      String
+  status    ContentStatus @default(VISIBLE)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@unique([productId, userId])
+  @@index([productId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("product_reviews")
+}
+
+model ProductQuestion {
+  id        String          @id @default(uuid()) @db.Uuid
+  productId String          @map("product_id") @db.Uuid
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  userId    String          @map("user_id") @db.Uuid
+  user      User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  body      String
+  status    ContentStatus   @default(VISIBLE)
+  replies   QuestionReply[]
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@index([productId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("product_questions")
+}
+
+model QuestionReply {
+  id           String          @id @default(uuid()) @db.Uuid
+  questionId   String          @map("question_id") @db.Uuid
+  question     ProductQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  authorUserId String          @map("author_user_id") @db.Uuid
+  author       User            @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
+  body         String
+  status       ContentStatus   @default(VISIBLE)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  @@unique([questionId, authorUserId])
+  @@index([questionId, status, createdAt])
+  @@map("question_replies")
+}
+
+model WishlistItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  productId String   @map("product_id") @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@map("wishlist_items")
+}
+
+model Notification {
+  id              String               @id @default(uuid()) @db.Uuid
+  recipientUserId String               @map("recipient_user_id") @db.Uuid
+  recipient       User                 @relation("NotificationRecipient", fields: [recipientUserId], references: [id], onDelete: Cascade)
+  category        NotificationCategory
+  title           String
+  body            String
+  isCritical      Boolean              @default(false) @map("is_critical")
+  readAt          DateTime?            @map("read_at")
+  expiresAt       DateTime             @map("expires_at")
+  createdAt       DateTime             @default(now()) @map("created_at")
+
+  @@index([recipientUserId, createdAt])
+  @@index([recipientUserId, readAt, expiresAt])
+  @@index([expiresAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  userId                String   @id @map("user_id") @db.Uuid
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderUpdatesEnabled   Boolean  @default(true) @map("order_updates_enabled")
+  paymentUpdatesEnabled Boolean  @default(true) @map("payment_updates_enabled")
+  securityAlertsEnabled Boolean  @default(true) @map("security_alerts_enabled")
+  supportUpdatesEnabled Boolean  @default(true) @map("support_updates_enabled")
+  marketingEnabled      Boolean  @default(true) @map("marketing_enabled")
+  systemUpdatesEnabled  Boolean  @default(true) @map("system_updates_enabled")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("notification_preferences")
+}
+
+model SupportTicket {
+  id          String                    @id @default(uuid()) @db.Uuid
+  ownerUserId String                    @map("owner_user_id") @db.Uuid
+  owner       User                      @relation("SupportTicketOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  subject     String
+  category    String
+  status      SupportTicketStatus       @default(OPEN)
+  messages    SupportTicketMessage[]
+  attachments SupportTicketAttachment[]
+  createdAt   DateTime                  @default(now()) @map("created_at")
+  updatedAt   DateTime                  @updatedAt @map("updated_at")
+
+  @@index([ownerUserId, createdAt])
+  @@index([status, createdAt])
+  @@map("support_tickets")
+}
+
+model SupportTicketMessage {
+  id           String        @id @default(uuid()) @db.Uuid
+  ticketId     String        @map("ticket_id") @db.Uuid
+  ticket       SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  authorUserId String        @map("author_user_id") @db.Uuid
+  author       User          @relation("SupportTicketMessageAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
+  body         String
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  @@index([ticketId, createdAt])
+  @@map("support_ticket_messages")
+}
+
+model SupportTicketAttachment {
+  id               String        @id @default(uuid()) @db.Uuid
+  ticketId         String        @map("ticket_id") @db.Uuid
+  ticket           SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  assetId          String        @unique @map("asset_id") @db.Uuid
+  asset            MediaAsset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  uploadedByUserId String        @map("uploaded_by_user_id") @db.Uuid
+  uploadedBy       User          @relation("SupportTicketAttachmentUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  @@index([ticketId, createdAt])
+  @@map("support_ticket_attachments")
+}
+
+model OrderDispute {
+  id              String            @id @default(uuid()) @db.Uuid
+  orderId         String            @unique @map("order_id") @db.Uuid
+  order           Order             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  openedByUserId  String            @map("opened_by_user_id") @db.Uuid
+  openedBy        User              @relation("DisputeOpener", fields: [openedByUserId], references: [id], onDelete: Restrict)
+  reason          String
+  details         String?
+  status          DisputeStatus     @default(OPEN)
+  resolution      String?
+  decidedByUserId String?           @map("decided_by_user_id") @db.Uuid
+  decidedBy       User?             @relation("DisputeDecider", fields: [decidedByUserId], references: [id], onDelete: Restrict)
+  decidedAt       DateTime?         @map("decided_at")
+  messages        DisputeMessage[]
+  evidence        DisputeEvidence[]
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([openedByUserId, createdAt])
+  @@map("order_disputes")
+}
+
+model DisputeMessage {
+  id           String       @id @default(uuid()) @db.Uuid
+  disputeId    String       @map("dispute_id") @db.Uuid
+  dispute      OrderDispute @relation(fields: [disputeId], references: [id], onDelete: Restrict)
+  authorUserId String       @map("author_user_id") @db.Uuid
+  author       User         @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
+  body         String
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  @@index([disputeId, createdAt])
+  @@map("dispute_messages")
+}
+
+model DisputeEvidence {
+  id               String       @id @default(uuid()) @db.Uuid
+  disputeId        String       @map("dispute_id") @db.Uuid
+  dispute          OrderDispute @relation(fields: [disputeId], references: [id], onDelete: Restrict)
+  assetId          String       @unique @map("asset_id") @db.Uuid
+  asset            MediaAsset   @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  uploadedByUserId String       @map("uploaded_by_user_id") @db.Uuid
+  uploadedBy       User         @relation("DisputeEvidenceUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  createdAt        DateTime     @default(now()) @map("created_at")
+
+  @@index([disputeId, createdAt])
+  @@map("dispute_evidence")
+}
+
+model ContentReport {
+  id               String                  @id @default(uuid()) @db.Uuid
+  reporterUserId   String                  @map("reporter_user_id") @db.Uuid
+  reporter         User                    @relation("ContentReportReporter", fields: [reporterUserId], references: [id], onDelete: Restrict)
+  targetType       ReportTargetType        @map("target_type")
+  targetId         String                  @map("target_id") @db.Uuid
+  reason           String
+  details          String?
+  status           ReportStatus            @default(OPEN)
+  resolutionNote   String?                 @map("resolution_note")
+  reviewedByUserId String?                 @map("reviewed_by_user_id") @db.Uuid
+  reviewedBy       User?                   @relation("ContentReportReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  reviewedAt       DateTime?               @map("reviewed_at")
+  evidence         ContentReportEvidence[]
+  createdAt        DateTime                @default(now()) @map("created_at")
+  updatedAt        DateTime                @updatedAt @map("updated_at")
+
+  @@unique([reporterUserId, targetType, targetId])
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@map("content_reports")
+}
+
+model ContentReportEvidence {
+  id               String        @id @default(uuid()) @db.Uuid
+  reportId         String        @map("report_id") @db.Uuid
+  report           ContentReport @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  assetId          String        @unique @map("asset_id") @db.Uuid
+  asset            MediaAsset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  uploadedByUserId String        @map("uploaded_by_user_id") @db.Uuid
+  uploadedBy       User          @relation("ReportEvidenceUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  @@index([reportId, createdAt])
+  @@map("content_report_evidence")
+}
+
+model Announcement {
+  id                      String                        @id @default(uuid()) @db.Uuid
+  title                   String
+  body                    String
+  severity                AnnouncementSeverity          @default(INFO)
+  requiresAcknowledgement Boolean                       @default(false) @map("requires_acknowledgement")
+  isActive                Boolean                       @default(false) @map("is_active")
+  startsAt                DateTime                      @default(now()) @map("starts_at")
+  endsAt                  DateTime?                     @map("ends_at")
+  createdByUserId         String                        @map("created_by_user_id") @db.Uuid
+  createdBy               User                          @relation("AnnouncementCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  acknowledgements        AnnouncementAcknowledgement[]
+  createdAt               DateTime                      @default(now()) @map("created_at")
+  updatedAt               DateTime                      @updatedAt @map("updated_at")
+
+  @@index([isActive, startsAt, endsAt])
+  @@map("announcements")
+}
+
+model AnnouncementAcknowledgement {
+  id             String       @id @default(uuid()) @db.Uuid
+  announcementId String       @map("announcement_id") @db.Uuid
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Restrict)
+  userId         String       @map("user_id") @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  acknowledgedAt DateTime     @default(now()) @map("acknowledged_at")
+
+  @@unique([announcementId, userId])
+  @@index([userId, acknowledgedAt])
+  @@map("announcement_acknowledgements")
+}
+
+model Banner {
+  id              String    @id @default(uuid()) @db.Uuid
+  title           String
+  imageUrl        String    @map("image_url")
+  altText         String    @map("alt_text")
+  targetUrl       String?   @map("target_url")
+  isActive        Boolean   @default(false) @map("is_active")
+  sortOrder       Int       @default(0) @map("sort_order")
+  startsAt        DateTime  @default(now()) @map("starts_at")
+  endsAt          DateTime? @map("ends_at")
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdBy       User      @relation("BannerCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@index([isActive, startsAt, endsAt, sortOrder])
+  @@map("banners")
+}
+
+model MaintenanceSettings {
+  id              String    @id @default("global")
+  isEnabled       Boolean   @default(false) @map("is_enabled")
+  publicMessage   String?   @map("public_message")
+  startsAt        DateTime? @map("starts_at")
+  updatedByUserId String?   @map("updated_by_user_id") @db.Uuid
+  updatedBy       User?     @relation("MaintenanceSettingsUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("maintenance_settings")
+}
+
+model MarketplaceSettings {
+  id                       String   @id @default("global")
+  promotionPrice           Decimal  @default(350) @map("promotion_price") @db.Decimal(12, 2)
+  verificationMonthlyPrice Decimal  @default(100) @map("verification_monthly_price") @db.Decimal(12, 2)
+  subscriptionGraceDays    Int      @default(7) @map("subscription_grace_days")
+  reviewEditWindowDays     Int      @default(30) @map("review_edit_window_days")
+  updatedByUserId          String?  @map("updated_by_user_id") @db.Uuid
+  updatedBy                User?    @relation("MarketplaceSettingsUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("marketplace_settings")
+}
+
+model DashboardPreference {
+  id          String            @id @default(uuid()) @db.Uuid
+  userId      String            @map("user_id") @db.Uuid
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  audience    DashboardAudience
+  preferences Json
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  @@unique([userId, audience])
+  @@map("dashboard_preferences")
+}
+
+model AnalyticsExport {
+  id                String                @id @default(uuid()) @db.Uuid
+  requestedByUserId String                @map("requested_by_user_id") @db.Uuid
+  requestedBy       User                  @relation(fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  type              AnalyticsExportType
+  status            AnalyticsExportStatus @default(READY)
+  content           String                @db.Text
+  expiresAt         DateTime              @map("expires_at")
+  createdAt         DateTime              @default(now()) @map("created_at")
+
+  @@index([requestedByUserId, createdAt])
+  @@index([expiresAt])
+  @@map("analytics_exports")
+}
+
+model AdminAuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorUserId  String?  @map("actor_user_id") @db.Uuid
+  actor        User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  action       String
+  resourceType String   @map("resource_type")
+  resourceId   String?  @map("resource_id")
+  details      Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([resourceType, resourceId])
+  @@map("admin_audit_logs")
+}
+
+model ActivityEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorUserId  String?  @map("actor_user_id") @db.Uuid
+  actor        User?    @relation("ActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  eventType    String   @map("event_type")
+  resourceType String   @map("resource_type")
+  resourceId   String?  @map("resource_id")
+  summary      String
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([eventType, createdAt])
+  @@map("activity_events")
+}
+
+model MediaAsset {
+  id                      String                   @id @default(uuid()) @db.Uuid
+  ownerUserId             String                   @map("owner_user_id") @db.Uuid
+  owner                   User                     @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+  purpose                 String
+  publicId                String                   @unique @map("public_id")
+  resourceType            String                   @map("resource_type")
+  deliveryType            String                   @map("delivery_type")
+  secureUrl               String?                  @map("secure_url")
+  format                  String
+  bytes                   Int
+  productImage            ProductImage?
+  servicePaymentRequest   ServicePaymentRequest?
+  supplierVerification    SupplierVerification?
+  supportTicketAttachment SupportTicketAttachment?
+  disputeEvidence         DisputeEvidence?
+  contentReportEvidence   ContentReportEvidence?
+  createdAt               DateTime                 @default(now()) @map("created_at")
+
+  @@index([ownerUserId, purpose, createdAt])
+  @@map("media_assets")
+}
